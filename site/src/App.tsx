@@ -28,9 +28,13 @@ interface Result {
 const DEFAULT_SIZE = 1000;
 const newSeed = () => Math.random().toString(36).slice(2, 10);
 
+// the piece a visitor sees first, when the link names none
+const FIRST = { style: 'perlin-tangles', seed: 'hbffeebv' };
+
 /** Initial state from the URL hash (#style/seed), so a piece can be linked. */
 function fromHash() {
   const [style, seed] = location.hash.slice(1).split('/');
+  if (!style) return { ...FIRST };
   return {
     style: STYLES.some((s) => s.name === style) ? style : STYLES[0].name,
     seed: seed ? decodeURIComponent(seed) : newSeed(),
