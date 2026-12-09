@@ -105,22 +105,23 @@ export default function App() {
     setSeed(s);
     setSeedDraft(s);
   }, []);
-  const surprise = () => {
+  const surprise = useCallback(() => {
     setStyle(STYLES[Math.floor(Math.random() * STYLES.length)].name);
     reroll();
-  };
+  }, [reroll]);
 
+  // Space is the Surprise me shortcut (a focused field or button keeps its own Space)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement).tagName;
       if (e.code === 'Space' && !['INPUT', 'TEXTAREA', 'BUTTON'].includes(tag) && !(e.target as HTMLElement).closest('[role=listbox]')) {
         e.preventDefault();
-        reroll();
+        surprise();
       }
     };
     addEventListener('keydown', onKey);
     return () => removeEventListener('keydown', onKey);
-  }, [reroll]);
+  }, [surprise]);
 
   const dims = result?.svg.match(/width="(\d+)" height="(\d+)"/);
   // the largest box of the piece's shape that fits the space (an <img> of an
@@ -185,6 +186,10 @@ export default function App() {
               <div className="grid grid-cols-2 gap-2">
                 <Button variant="outline" onClick={surprise}>
                   <Sparkles data-icon="inline-start" className="max-[359px]:hidden" /> Surprise me
+                  {/* the shortcut, only where there is a keyboard */}
+                  <kbd className="pointer-events-none hidden h-5 items-center rounded border bg-muted px-1 font-sans text-[10px] font-medium text-muted-foreground [@media(hover:hover)_and_(pointer:fine)]:inline-flex">
+                    Space
+                  </kbd>
                 </Button>
                 <Button onClick={download} disabled={!result}>
                   <Download data-icon="inline-start" className="max-[359px]:hidden" /> Download SVG
