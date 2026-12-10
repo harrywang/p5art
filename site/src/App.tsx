@@ -183,17 +183,23 @@ export default function App() {
         <Collapsible open={showOptions} onOpenChange={setShowOptions} asChild>
           <Card className="self-start">
             <CardContent className="grid gap-4">
-              <div className="grid grid-cols-2 gap-2">
-                <Button variant="outline" onClick={surprise}>
-                  <Sparkles data-icon="inline-start" className="max-[359px]:hidden" /> Surprise me
-                  {/* the shortcut, only where there is a keyboard */}
-                  <kbd className="pointer-events-none hidden h-5 items-center rounded border bg-muted px-1 font-sans text-[10px] font-medium text-muted-foreground [@media(hover:hover)_and_(pointer:fine)]:inline-flex">
+              <div className="grid gap-2">
+                <div className="grid grid-cols-2 gap-2">
+                  <Button variant="outline" size="lg" className="h-10" onClick={surprise}>
+                    <Sparkles data-icon="inline-start" className="max-[359px]:hidden" /> Surprise me
+                  </Button>
+                  <Button size="lg" className="h-10" onClick={download} disabled={!result}>
+                    <Download data-icon="inline-start" className="max-[359px]:hidden" /> Download SVG
+                  </Button>
+                </div>
+                {/* the shortcut, only where there is a keyboard */}
+                <p className="hidden items-center gap-1.5 text-xs text-muted-foreground [@media(hover:hover)_and_(pointer:fine)]:flex">
+                  or press
+                  <kbd className="inline-flex h-5 items-center rounded bg-muted px-1.5 font-sans text-[11px] font-medium text-foreground/70">
                     Space
                   </kbd>
-                </Button>
-                <Button onClick={download} disabled={!result}>
-                  <Download data-icon="inline-start" className="max-[359px]:hidden" /> Download SVG
-                </Button>
+                  for another surprise
+                </p>
               </div>
               <CollapsibleTrigger asChild>
                 <Button variant="ghost" className="w-full justify-between px-2 text-muted-foreground [&[data-state=open]>svg]:rotate-180">
