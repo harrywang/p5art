@@ -70,8 +70,15 @@ export default function App() {
   const [mono, setMono] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
   const [copied, setCopied] = useState(false);
-  // options open where there is room beside the art
-  const [showOptions, setShowOptions] = useState(() => matchMedia('(min-width: 1024px)').matches);
+  // options fold away on phones and tablets; beside the art (lg) they are always open, with no toggle
+  const [showOptions, setShowOptions] = useState(false);
+  const [wide, setWide] = useState(() => matchMedia('(min-width: 1024px)').matches);
+  useEffect(() => {
+    const mq = matchMedia('(min-width: 1024px)');
+    const onChange = () => setWide(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
 
   // one worker for the page; only the latest job's answer is shown
   const worker = useRef<Worker | null>(null);
@@ -180,7 +187,7 @@ export default function App() {
 
       <main className={`${SHELL} grid flex-1 content-start gap-6 px-6 pb-6 lg:grid-cols-[340px_1fr] lg:content-stretch`}>
         {/* two buttons always; the rest folds away (closed on phones and tablets, so the art comes first) */}
-        <Collapsible open={showOptions} onOpenChange={setShowOptions} asChild>
+        <Collapsible open={wide || showOptions} onOpenChange={setShowOptions} asChild>
           <Card className="self-start">
             <CardContent className="grid gap-4">
               <div className="grid gap-2">
@@ -202,7 +209,7 @@ export default function App() {
                 </p>
               </div>
               <CollapsibleTrigger asChild>
-                <Button variant="ghost" className="w-full justify-between px-2 text-muted-foreground [&[data-state=open]>svg]:rotate-180">
+                <Button variant="ghost" className="w-full justify-between px-2 lg:hidden text-muted-foreground [&[data-state=open]>svg]:rotate-180">
                   <span>
                     Options <span className="text-foreground">· {current.title}</span>
                   </span>
